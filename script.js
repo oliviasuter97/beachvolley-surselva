@@ -344,6 +344,41 @@ if (sponsorTrack && !reduced) {
   });
 }
 
+// Fixed sponsor bar — slides up once the visitor has scrolled past the
+// hero, giving sponsors persistent visibility while browsing (not just at
+// the very bottom of the page). Dismissible per session, same pattern as
+// the camp/retreat promo.
+const sponsorBar = document.getElementById('sponsorBar');
+const sponsorBarTrack = document.getElementById('sponsorBarTrack');
+if (sponsorBarTrack && !reduced) {
+  const originals = Array.from(sponsorBarTrack.children);
+  originals.forEach((img) => {
+    const clone = img.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    sponsorBarTrack.appendChild(clone);
+  });
+}
+if (sponsorBar) {
+  let dismissed = sessionStorage.getItem('sponsorBarDismissed') === '1';
+  const updateSponsorBar = () => {
+    if (dismissed) return;
+    const show = window.scrollY > window.innerHeight * 0.6;
+    sponsorBar.classList.toggle('show', show);
+    document.body.classList.toggle('sponsor-bar-visible', show);
+  };
+  const hideSponsorBar = () => {
+    dismissed = true;
+    sponsorBar.classList.remove('show');
+    document.body.classList.remove('sponsor-bar-visible');
+    sessionStorage.setItem('sponsorBarDismissed', '1');
+  };
+  document.getElementById('sponsorBarClose').addEventListener('click', hideSponsorBar);
+  if (!dismissed) {
+    window.addEventListener('scroll', updateSponsorBar, { passive: true });
+    updateSponsorBar();
+  }
+}
+
 // Scroll reveal
 if (!reduced) {
   const revealEls = document.querySelectorAll('.reveal');

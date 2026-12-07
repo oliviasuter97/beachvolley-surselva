@@ -219,14 +219,15 @@ main > section + section{ border-top:1px solid var(--line); }
 .modal-fact li{ margin-bottom:0.25rem; }
 .modal-fact p{ font-size:0.82rem; margin:0; }
 .modal-fact p a{ color:var(--sand-deep); text-decoration:underline; }
-.event-modal-box{ width:min(480px, 100%); }
-.event-modal-box .modal-footer{ text-align:center; padding-top:2.4rem; }
-.event-modal-box h3{ font-size:1.3rem; margin-bottom:1.1rem; }
-.event-modal-facts{ list-style:none; margin:0 0 0.4rem; padding:0; text-align:left; display:flex; flex-direction:column; gap:0.6rem; }
-.event-modal-facts li{ position:relative; padding-left:1.15rem; color:var(--ink-muted); font-size:0.92rem; line-height:1.4; }
-.event-modal-facts li::before{ content:""; position:absolute; left:0; top:0.55em; width:6px; height:6px; background:var(--sand); }
+.event-modal-box{ width:min(600px, 100%); }
+.event-modal-box .modal-footer{ text-align:center; padding:2.4rem 2.2rem 2rem; }
+.event-modal-box h3{ font-size:1.5rem; margin-bottom:1.4rem; }
+.event-modal-facts{ list-style:none; margin:0 auto 1.4rem; padding:0; max-width:46ch; text-align:center; display:flex; flex-direction:column; gap:0.8rem; }
+.event-modal-facts li{ color:var(--ink-muted); font-size:0.94rem; line-height:1.45; }
+.event-modal-facts li:first-child{ color:var(--ink); font-weight:600; font-size:1.1rem; }
 .event-modal-facts li strong{ color:var(--ink); font-weight:600; }
 .event-modal-ctas{ display:flex; gap:0.8rem; flex-wrap:wrap; justify-content:center; margin-top:1rem; }
+.event-modal-flyer-link{ display:inline-block; margin-top:1.1rem; font-family:"Anton", "Oswald"; font-size:0.78rem; letter-spacing:0.04em; text-transform:uppercase; color:var(--sand-deep); text-decoration:underline; }
 @media (max-width:640px){ .modal-facts{ grid-template-columns:1fr; } }
 
 /* ============ MOTION ============ */
@@ -501,6 +502,45 @@ main > section + section{ border-top:1px solid var(--line); }
 @media (prefers-reduced-motion: reduce){ .camp-promo{ transition:opacity 0.3s ease; transform:none; } .camp-promo.show .camp-promo-ball{ animation:none; } }
 @media (max-width:640px){
   .camp-promo{ left:0.7rem; right:0.7rem; bottom:0.7rem; width:auto; padding:1rem 1.1rem 1.1rem 3.4rem; }
+}
+
+/* ============ FIXED SPONSOR BAR ============
+   Slides up once the visitor has scrolled past the hero, so sponsors get
+   persistent visibility without blocking the first impression. Sits below
+   the drawer/backdrop in z-index so an open mobile menu simply covers it. */
+.sponsor-bar{
+  position:fixed; left:0; right:0; bottom:0; z-index:140;
+  display:flex; align-items:center; gap:0.6rem;
+  padding:0.5rem 1rem 0.5rem 2.6rem;
+  background:rgba(150, 180, 240, 0.18);
+  backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
+  border-top:1px solid rgba(255,255,255,0.14);
+  transform:translateY(100%); opacity:0; visibility:hidden; pointer-events:none;
+  transition:transform 0.35s ease, opacity 0.3s ease, visibility 0.35s ease;
+}
+.sponsor-bar.show{ transform:translateY(0); opacity:1; visibility:visible; pointer-events:auto; }
+.sponsor-bar-close{
+  position:absolute; left:0.6rem; top:50%; margin-top:-13px; width:26px; height:26px; border-radius:50%;
+  border:none; background:rgba(0,0,0,0.3); color:#fff; cursor:pointer; font-size:0.75rem;
+}
+.sponsor-bar-viewport{
+  overflow:hidden; width:100%;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.sponsor-bar-track{ display:flex; align-items:center; gap:2.2rem; width:max-content; animation: gallery-scroll 22s linear infinite; }
+.sponsor-bar-viewport:hover .sponsor-bar-track, .sponsor-bar-viewport:focus-within .sponsor-bar-track{ animation-play-state:paused; }
+.sponsor-bar-track img{ height:26px; width:auto; max-width:100px; object-fit:contain; opacity:0.85; flex-shrink:0; transition:opacity 0.2s ease; }
+.sponsor-bar-track img:hover{ opacity:1; }
+body.sponsor-bar-visible .camp-promo{ bottom:calc(1.2rem + 46px); }
+@media (prefers-reduced-motion: reduce){
+  .sponsor-bar-track{ animation:none; }
+  .sponsor-bar-viewport{ overflow-x:auto; -webkit-mask-image:none; mask-image:none; }
+}
+@media (max-width:640px){
+  .sponsor-bar{ padding:0.4rem 0.8rem 0.4rem 2.3rem; }
+  .sponsor-bar-track img{ height:22px; }
+  body.sponsor-bar-visible .camp-promo{ bottom:calc(0.7rem + 40px); }
 }
 
 @media (max-width:900px){
