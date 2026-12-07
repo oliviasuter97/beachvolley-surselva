@@ -511,7 +511,7 @@ main > section + section{ border-top:1px solid var(--line); }
 .sponsor-bar{
   position:fixed; left:0; right:0; bottom:0; z-index:140;
   display:flex; align-items:center; gap:0.6rem;
-  padding:0.5rem 1rem 0.5rem 2.6rem;
+  padding:0.5rem 1rem;
   background:rgba(150, 180, 240, 0.18);
   backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
   border-top:1px solid rgba(255,255,255,0.14);
@@ -519,10 +519,6 @@ main > section + section{ border-top:1px solid var(--line); }
   transition:transform 0.35s ease, opacity 0.3s ease, visibility 0.35s ease;
 }
 .sponsor-bar.show{ transform:translateY(0); opacity:1; visibility:visible; pointer-events:auto; }
-.sponsor-bar-close{
-  position:absolute; left:0.6rem; top:50%; margin-top:-13px; width:26px; height:26px; border-radius:50%;
-  border:none; background:rgba(0,0,0,0.3); color:#fff; cursor:pointer; font-size:0.75rem;
-}
 .sponsor-bar-viewport{
   overflow:hidden; width:100%;
   -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -538,7 +534,7 @@ body.sponsor-bar-visible .camp-promo{ bottom:calc(1.2rem + 46px); }
   .sponsor-bar-viewport{ overflow-x:auto; -webkit-mask-image:none; mask-image:none; }
 }
 @media (max-width:640px){
-  .sponsor-bar{ padding:0.4rem 0.8rem 0.4rem 2.3rem; }
+  .sponsor-bar{ padding:0.4rem 0.8rem; }
   .sponsor-bar-track img{ height:22px; }
   body.sponsor-bar-visible .camp-promo{ bottom:calc(0.7rem + 40px); }
 }
