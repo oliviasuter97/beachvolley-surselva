@@ -284,7 +284,7 @@ main > section + section{ border-top:1px solid var(--line); }
 .team-slide-content{ position:absolute; left:0; right:0; bottom:0; z-index:1; padding:1.4rem; display:flex; flex-direction:column; gap:0.2rem; color:#fff; }
 .team-slide-level{
   align-self:flex-start; font-family:"Anton", "Oswald"; font-size:0.64rem; letter-spacing:0.05em; text-transform:uppercase;
-  color:#fff; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.4); padding:0.22rem 0.6rem; margin-bottom:0.4rem;
+  color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.7); margin-bottom:0.4rem;
 }
 .team-slide-cat{ font-family:"Anton", "Oswald"; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--sand); }
 .team-slide-name{ font-family:"Anton", "Oswald"; font-size:1.6rem; font-weight:400; text-transform:uppercase; line-height:1.05; }
@@ -338,7 +338,7 @@ main > section + section{ border-top:1px solid var(--line); }
 .event-card::after{ content:""; position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,5,20,0.92) 0%, rgba(0,5,20,0.1) 55%, rgba(0,5,20,0.4) 100%); z-index:0; }
 .event-card:hover{ filter:brightness(1.05); }
 .event-card:focus-visible{ outline:3px solid var(--sand); outline-offset:2px; }
-.event-card-date{ position:relative; z-index:1; font-family:"Anton", "Oswald"; font-size:0.62rem; letter-spacing:0.04em; text-transform:uppercase; color:#fff; background:rgba(0,0,0,0.4); padding:0.25rem 0.5rem; border-radius:0; }
+.event-card-date{ position:relative; z-index:1; font-family:"Anton", "Oswald"; font-size:0.62rem; letter-spacing:0.04em; text-transform:uppercase; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.7); }
 .event-card-bottom{ position:relative; z-index:1; display:flex; flex-direction:column; gap:0.1rem; }
 .event-card-meta{ font-family:"Inter"; font-size:0.68rem; color:rgba(255,255,255,0.75); }
 .event-card-name{ font-family:"Anton", "Oswald"; font-weight:400; font-size:1.5rem; color:var(--sand); text-transform:uppercase; line-height:1; }

@@ -360,9 +360,16 @@ if (sponsorBarTrack && !reduced) {
 }
 if (sponsorBar) {
   let dismissed = sessionStorage.getItem('sponsorBarDismissed') === '1';
+  const footerSponsorStrip = document.querySelector('.sponsor-strip');
   const updateSponsorBar = () => {
     if (dismissed) return;
-    const show = window.scrollY > window.innerHeight * 0.6;
+    const pastHero = window.scrollY > window.innerHeight * 0.6;
+    let overFooterSponsors = false;
+    if (footerSponsorStrip) {
+      const r = footerSponsorStrip.getBoundingClientRect();
+      overFooterSponsors = r.top < window.innerHeight && r.bottom > 0;
+    }
+    const show = pastHero && !overFooterSponsors;
     sponsorBar.classList.toggle('show', show);
     document.body.classList.toggle('sponsor-bar-visible', show);
   };
