@@ -245,8 +245,8 @@ const eventDetails = {
     en: { title: '26th Christmas Mixed Tournament', desc: 'Sunday, 20 December 2026 · school gyms in Ilanz\nFreaks: licensed players up to NLA B\nPlausch: max. 1 licensed man or 2 licensed women per team\nSign-up deadline: 7 December', msg: "Hi, I have a question about the Christmas tournament on 20 December." },
   },
   'a2-turnier': {
-    de: { title: 'A2 Beachturnier', desc: 'Jährlich seit 2014, jeweils im Juli\nVier Felder in Ilanz\nZwei Tage Beachvolleyball auf A2-Niveau mit Schweizer Teams', msg: 'Hallo, ich interessiere mich für das A2 Beachturnier.' },
-    en: { title: 'A2 Beach Tournament', desc: 'Run annually since 2014, usually in July\nFour courts in Ilanz\nTwo days of beach volleyball at A2 level with Swiss teams', msg: "Hi, I'm interested in the A2 Beach Tournament." },
+    de: { title: 'A2 Beachturnier', desc: 'Jährlich seit 2014\nVier Felder in Ilanz\nZwei Tage Beachvolleyball auf A2-Niveau mit Schweizer Teams', msg: 'Hallo, ich interessiere mich für das A2 Beachturnier.' },
+    en: { title: 'A2 Beach Tournament', desc: 'Run annually since 2014\nFour courts in Ilanz\nTwo days of beach volleyball at A2 level with Swiss teams', msg: "Hi, I'm interested in the A2 Beach Tournament." },
   },
 };
 const eventModal = document.getElementById('eventModal');
