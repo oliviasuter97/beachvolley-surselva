@@ -88,7 +88,6 @@ if (ball && courtArea) {
   let ballX = targetX;
   let ballY = targetY;
   let raf = null;
-  let spinDeg = 0;
   ball.style.transform = `translate(${ballX - 26}px, ${ballY - 26}px)`;
 
   courtArea.addEventListener('mousemove', (e) => {
@@ -96,6 +95,9 @@ if (ball && courtArea) {
     targetX = e.clientX - rect.left;
     targetY = e.clientY - rect.top;
     ball.classList.add('following');
+    // Hide the ball over real clickable elements so it doesn't show
+    // alongside the normal pointer at the same time.
+    ball.classList.toggle('hover-ui', !!e.target.closest('a, button'));
     if (!raf) raf = requestAnimationFrame(tick);
   });
   courtArea.addEventListener('mouseleave', () => {
@@ -107,8 +109,12 @@ if (ball && courtArea) {
     const dy = targetY - ballY;
     ballX += dx * 0.16;
     ballY += dy * 0.16;
-    spinDeg += Math.hypot(dx, dy) * 0.06;
-    ball.style.transform = `translate(${ballX - 26}px, ${ballY - 26}px) rotate(${spinDeg}deg)`;
+    // Only translate the wrapper — it also holds the "Folg mir!" doodle,
+    // and rotating the whole thing (as this used to) spun the text along
+    // with the ball, making it visibly judder on quick direction changes.
+    // The ball's own spin comes from the continuous CSS animation on the
+    // icon image instead.
+    ball.style.transform = `translate(${ballX - 26}px, ${ballY - 26}px)`;
     if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
       raf = requestAnimationFrame(tick);
     } else {
@@ -129,6 +135,16 @@ if (beachVideo) {
   } else {
     beachVideo.removeAttribute('autoplay');
   }
+}
+
+// Beach-Anlage video caption — a short teaser label over the poster photo,
+// hidden once playback actually starts and shown again if paused/stopped.
+const beachAnlageVideo = document.getElementById('beachAnlageVideo');
+const beachVideoWrap = document.getElementById('beachVideoWrap');
+if (beachAnlageVideo && beachVideoWrap) {
+  beachAnlageVideo.addEventListener('play', () => beachVideoWrap.classList.add('playing'));
+  beachAnlageVideo.addEventListener('pause', () => beachVideoWrap.classList.remove('playing'));
+  beachAnlageVideo.addEventListener('ended', () => beachVideoWrap.classList.remove('playing'));
 }
 
 // Serve sound — a short synthesized "thwok", no audio file needed.
@@ -334,14 +350,37 @@ if (galleryTrack && !reduced) {
 
 // Sponsor strip — same seamless-loop trick as the gallery, just horizontal
 // and slower so the logos stay readable as they drift past.
-const sponsorTrack = document.getElementById('sponsorTrack');
-if (sponsorTrack && !reduced) {
-  const originals = Array.from(sponsorTrack.children);
-  originals.forEach((img) => {
+//
+// The loop relies on the track being exactly 2x one "set" wide, so the
+// -50% keyframe always lands on an identical frame. A single clone pass
+// only guarantees that for narrower viewports — on a wide monitor the
+// one-set width can be less than the viewport itself, leaving a visible
+// empty gap right before the loop restarts. Repeating the logos into a
+// wider "set" first (then cloning that whole thing once) keeps the same
+// -50% math valid while giving enough width margin for very wide screens;
+// the duration is scaled up to match so the drift speed doesn't change.
+function makeSeamlessLoop(track, baseDurationSec, repeat = 3) {
+  if (!track) return;
+  const originals = Array.from(track.children);
+  for (let r = 1; r < repeat; r++) {
+    originals.forEach((img) => {
+      const dup = img.cloneNode(true);
+      dup.setAttribute('aria-hidden', 'true');
+      track.appendChild(dup);
+    });
+  }
+  Array.from(track.children).forEach((img) => {
     const clone = img.cloneNode(true);
     clone.setAttribute('aria-hidden', 'true');
-    sponsorTrack.appendChild(clone);
+    track.appendChild(clone);
   });
+  track.style.animationDuration = `${baseDurationSec * repeat}s`;
+}
+const sponsorTrack = document.getElementById('sponsorTrack');
+const sponsorBarTrack = document.getElementById('sponsorBarTrack');
+if (!reduced) {
+  makeSeamlessLoop(sponsorTrack, 28);
+  makeSeamlessLoop(sponsorBarTrack, 22);
 }
 
 // Fixed sponsor bar — slides up once the visitor has scrolled past the
@@ -349,15 +388,6 @@ if (sponsorTrack && !reduced) {
 // the very bottom of the page), and hides again over the footer's own
 // sponsor section so it isn't duplicated. Not user-dismissible by design.
 const sponsorBar = document.getElementById('sponsorBar');
-const sponsorBarTrack = document.getElementById('sponsorBarTrack');
-if (sponsorBarTrack && !reduced) {
-  const originals = Array.from(sponsorBarTrack.children);
-  originals.forEach((img) => {
-    const clone = img.cloneNode(true);
-    clone.setAttribute('aria-hidden', 'true');
-    sponsorBarTrack.appendChild(clone);
-  });
-}
 if (sponsorBar) {
   const footerSponsorStrip = document.querySelector('.sponsor-strip');
   const updateSponsorBar = () => {
@@ -556,6 +586,43 @@ if (teamSliderTrack) {
 
   prevBtn?.addEventListener('click', () => teamSliderTrack.scrollBy({ left: -teamSliderTrack.clientWidth * 0.85, behavior: 'smooth' }));
   nextBtn?.addEventListener('click', () => teamSliderTrack.scrollBy({ left: teamSliderTrack.clientWidth * 0.85, behavior: 'smooth' }));
+
+  // Mouse drag-to-scroll (touch already swipes natively via overflow-x).
+  // Tracks whether the pointer actually moved so a plain click still opens
+  // the team modal as before, while a real drag doesn't.
+  let dragPointerId = null;
+  let dragStartX = 0;
+  let dragStartScroll = 0;
+  let dragMoved = false;
+  teamSliderTrack.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    dragPointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartScroll = teamSliderTrack.scrollLeft;
+    dragMoved = false;
+    teamSliderTrack.style.scrollBehavior = 'auto';
+    teamSliderTrack.classList.add('dragging');
+  });
+  teamSliderTrack.addEventListener('pointermove', (e) => {
+    if (dragPointerId === null || e.pointerId !== dragPointerId) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 5) dragMoved = true;
+    teamSliderTrack.scrollLeft = dragStartScroll - dx;
+  });
+  function endDrag(e) {
+    if (dragPointerId === null || (e && e.pointerId !== dragPointerId)) return;
+    dragPointerId = null;
+    teamSliderTrack.style.scrollBehavior = '';
+    teamSliderTrack.classList.remove('dragging');
+    if (dragMoved) {
+      const suppressClick = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      teamSliderTrack.addEventListener('click', suppressClick, { capture: true, once: true });
+    }
+  }
+  teamSliderTrack.addEventListener('pointerup', endDrag);
+  teamSliderTrack.addEventListener('pointercancel', endDrag);
+  teamSliderTrack.addEventListener('pointerleave', endDrag);
+
   dots.forEach((dot) => {
     dot.addEventListener('click', () => {
       const i = Number(dot.dataset.index);
