@@ -76,22 +76,22 @@ if (drawerToggle && drawer) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawerOpen(false); });
 }
 
-// Hero ball — a small volleyball pops up briefly at the click/tap point
-// (replaces an earlier version that followed the mouse continuously,
-// which felt laggy/stuck). Skipped over real links/buttons so it doesn't
-// cover what was just clicked, and skipped under reduced motion.
+// Hero ball — wanders to a new random spot in the hero photo every few
+// seconds on its own (purely decorative, not tied to the mouse at all —
+// an earlier version followed the cursor, which felt laggy/stuck).
+// Skipped under reduced motion.
 const ball = document.getElementById('hero-ball');
 const courtArea = document.getElementById('courtArea');
 if (ball && courtArea && !reduced) {
-  courtArea.addEventListener('click', (e) => {
-    if (e.target.closest('a, button')) return;
+  function hop() {
     const rect = courtArea.getBoundingClientRect();
-    ball.style.left = `${e.clientX - rect.left}px`;
-    ball.style.top = `${e.clientY - rect.top}px`;
-    ball.classList.remove('pop');
-    void ball.offsetWidth;
-    ball.classList.add('pop');
-  });
+    const marginX = rect.width * 0.12;
+    const marginY = rect.height * 0.16;
+    ball.style.left = `${marginX + Math.random() * (rect.width - marginX * 2)}px`;
+    ball.style.top = `${marginY + Math.random() * (rect.height - marginY * 2)}px`;
+    setTimeout(hop, 2200 + Math.random() * 1800);
+  }
+  setTimeout(hop, 900);
 }
 
 // Beach-Anlage video caption — a short teaser label over the poster photo,
