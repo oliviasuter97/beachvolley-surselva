@@ -540,12 +540,20 @@ if (teamSliderTrack) {
     dragStartScroll = teamSliderTrack.scrollLeft;
     dragMoved = false;
     teamSliderTrack.style.scrollBehavior = 'auto';
-    teamSliderTrack.classList.add('dragging');
+    // "dragging" (which sets pointer-events:none on the cards, so dragging
+    // across them doesn't trigger hover/click) is only added once real
+    // movement is confirmed below - adding it immediately on pointerdown
+    // made the card under the cursor un-hittable right away, so a plain
+    // click's pointerup/click ended up targeting the track instead of the
+    // card and never opened the team modal.
   });
   teamSliderTrack.addEventListener('pointermove', (e) => {
     if (dragPointerId === null || e.pointerId !== dragPointerId) return;
     const dx = e.clientX - dragStartX;
-    if (Math.abs(dx) > 5) dragMoved = true;
+    if (Math.abs(dx) > 5 && !dragMoved) {
+      dragMoved = true;
+      teamSliderTrack.classList.add('dragging');
+    }
     teamSliderTrack.scrollLeft = dragStartScroll - dx;
   });
   function endDrag(e) {
