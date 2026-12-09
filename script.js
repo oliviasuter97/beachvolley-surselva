@@ -512,8 +512,13 @@ const teamData = {
     photo: null,
     name: 'U18 Frauen',
     category: { de: 'U18', en: 'U18' },
-    training: { de: 'Zeit folgt', en: 'Time TBA' },
+    training: { de: 'Do, 18:00 bis 20:00', en: 'Thu, 18:00 to 20:00' },
+    coach: 'Yannik Meuli',
     signupHref: 'anmeldung-jugend.html',
+    desc: {
+      de: 'Grossfeld (6:6) für Mädchen Jg. 2007 und jünger, inklusive Teilnahme an regionalen U18-Turnieren im GSGL-Verband.',
+      en: 'Full-court (6v6) for girls born 2007 or later, including regional U18 tournaments within the GSGL league.',
+    },
   },
   plausch: {
     photo: null,
