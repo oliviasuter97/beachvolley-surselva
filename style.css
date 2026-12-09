@@ -98,7 +98,6 @@ main > section + section{ border-top:1px solid var(--line); }
 .ball-icon{ display:block; width:100%; height:100%; border-radius:50%; object-fit:cover; }
 @keyframes bg-drift{ from{ background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%; } to{ background-position: 3% 4%, -4% -3%, -3% -4%, 4% 3%; } }
 @keyframes vb-spin{ to{ transform:rotate(360deg); } }
-@keyframes vb-idle{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-10px); } }
 @keyframes vb-roll-across{ 0%,100%{ transform:translateX(-46px); } 50%{ transform:translateX(46px); } }
 
 /* ============ LOADER ============ */
@@ -159,16 +158,31 @@ main > section + section{ border-top:1px solid var(--line); }
 .drawer li a{ display:block; padding:1rem 0.2rem; font-family:"Anton", "Oswald"; font-size:0.95rem; letter-spacing:0.03em; text-transform:uppercase; color:rgba(255,255,255,0.9); text-decoration:none; }
 
 /* ============ HERO / COURT + NET ============ */
-/* A small volleyball drifts to a new random spot in the hero photo every
-   few seconds, purely decorative — left/top are updated from JS and the
-   transition below turns each jump into a slow, chill hop. */
+/* A small volleyball bounces into the hero photo once on page load, rolls
+   down across it, and disappears off the bottom — purely decorative, a
+   one-shot CSS animation with no JS involved. */
 .ball-wrap{
-  position:absolute; left:50%; top:50%; width:52px; height:52px; z-index:5; pointer-events:none;
-  transition: left 1.4s cubic-bezier(.45,1.8,.5,1), top 1.4s cubic-bezier(.45,1.8,.5,1);
+  position:absolute; left:50%; top:-15%; width:52px; height:52px; z-index:5; pointer-events:none;
+  opacity:0; transform:translate(-50%, -50%) scale(0.7);
+  animation: ball-intro 3.2s ease-in-out 1s 1 both;
 }
-.ball-inner{ width:100%; height:100%; animation: vb-idle 2.4s ease-in-out infinite; }
-.ball-wrap .ball-icon{ animation: vb-spin 4s linear infinite; }
-@media (prefers-reduced-motion: reduce){ .ball-wrap{ display:none; } .ball-inner, .ball-wrap .ball-icon{ animation:none; } }
+@keyframes ball-intro{
+  0%{ top:-15%; opacity:0; transform:translate(-50%, -50%) scale(0.7); }
+  8%{ opacity:1; }
+  18%{ top:26%; transform:translate(-50%, -50%) scale(1.15); }
+  28%{ top:20%; transform:translate(-50%, -50%) scale(0.92); }
+  40%{ top:28%; transform:translate(-50%, -50%) scale(1); }
+  75%{ top:80%; opacity:1; transform:translate(-50%, -50%) scale(1); }
+  100%{ top:118%; opacity:0; transform:translate(-50%, -50%) scale(0.85); }
+}
+.ball-inner{ width:100%; height:100%; }
+.ball-wrap .ball-icon{ animation: ball-roll 3.2s linear 1s 1 both; }
+@keyframes ball-roll{
+  0%{ transform:rotate(0deg); }
+  40%{ transform:rotate(220deg); }
+  100%{ transform:rotate(760deg); }
+}
+@media (prefers-reduced-motion: reduce){ .ball-wrap{ display:none; animation:none; } .ball-wrap .ball-icon{ animation:none; } }
 
 /* ============ VIDEO MODAL ============ */
 .modal-overlay{ position:fixed; inset:0; z-index:500; background:rgba(0,10,48,0.88); display:flex; align-items:center; justify-content:center; padding:2rem; opacity:0; visibility:hidden; transition:opacity 0.25s ease, visibility 0.25s ease; }

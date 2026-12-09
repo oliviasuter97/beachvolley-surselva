@@ -76,24 +76,6 @@ if (drawerToggle && drawer) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawerOpen(false); });
 }
 
-// Hero ball — wanders to a new random spot in the hero photo every few
-// seconds on its own (purely decorative, not tied to the mouse at all —
-// an earlier version followed the cursor, which felt laggy/stuck).
-// Skipped under reduced motion.
-const ball = document.getElementById('hero-ball');
-const courtArea = document.getElementById('courtArea');
-if (ball && courtArea && !reduced) {
-  function hop() {
-    const rect = courtArea.getBoundingClientRect();
-    const marginX = rect.width * 0.12;
-    const marginY = rect.height * 0.16;
-    ball.style.left = `${marginX + Math.random() * (rect.width - marginX * 2)}px`;
-    ball.style.top = `${marginY + Math.random() * (rect.height - marginY * 2)}px`;
-    setTimeout(hop, 2200 + Math.random() * 1800);
-  }
-  setTimeout(hop, 900);
-}
-
 // Beach-Anlage video caption — a short teaser label over the poster photo,
 // hidden once playback actually starts and shown again if paused/stopped.
 const beachAnlageVideo = document.getElementById('beachAnlageVideo');
