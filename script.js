@@ -76,65 +76,22 @@ if (drawerToggle && drawer) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawerOpen(false); });
 }
 
-// Hero ball — follows the cursor around the hero, standing in for the
-// pointer itself (the hero sets cursor:none). Eased with lerp so it
-// trails smoothly rather than snapping to the raw mouse position.
-// Disabled on touch (no real cursor there) and under reduced motion.
+// Hero ball — a small volleyball pops up briefly at the click/tap point
+// (replaces an earlier version that followed the mouse continuously,
+// which felt laggy/stuck). Skipped over real links/buttons so it doesn't
+// cover what was just clicked, and skipped under reduced motion.
 const ball = document.getElementById('hero-ball');
 const courtArea = document.getElementById('courtArea');
-if (ball && courtArea) {
-  let targetX = courtArea.clientWidth / 2;
-  let targetY = courtArea.clientHeight / 2;
-  let ballX = targetX;
-  let ballY = targetY;
-  let raf = null;
-  ball.style.transform = `translate(${ballX - 26}px, ${ballY - 26}px)`;
-
-  courtArea.addEventListener('mousemove', (e) => {
+if (ball && courtArea && !reduced) {
+  courtArea.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
     const rect = courtArea.getBoundingClientRect();
-    targetX = e.clientX - rect.left;
-    targetY = e.clientY - rect.top;
-    ball.classList.add('following');
-    // Hide the ball over real clickable elements so it doesn't show
-    // alongside the normal pointer at the same time.
-    ball.classList.toggle('hover-ui', !!e.target.closest('a, button'));
-    if (!raf) raf = requestAnimationFrame(tick);
+    ball.style.left = `${e.clientX - rect.left}px`;
+    ball.style.top = `${e.clientY - rect.top}px`;
+    ball.classList.remove('pop');
+    void ball.offsetWidth;
+    ball.classList.add('pop');
   });
-  courtArea.addEventListener('mouseleave', () => {
-    ball.classList.remove('following');
-  });
-
-  function tick() {
-    const dx = targetX - ballX;
-    const dy = targetY - ballY;
-    ballX += dx * 0.16;
-    ballY += dy * 0.16;
-    // Only translate the wrapper — it also holds the "Folg mir!" doodle,
-    // and rotating the whole thing (as this used to) spun the text along
-    // with the ball, making it visibly judder on quick direction changes.
-    // The ball's own spin comes from the continuous CSS animation on the
-    // icon image instead.
-    ball.style.transform = `translate(${ballX - 26}px, ${ballY - 26}px)`;
-    if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      raf = null;
-    }
-  }
-}
-
-// Beach hero video — the source file is ~60MB, far too heavy for mobile
-// data. Only autoplay on wide viewports where a hover-capable pointer
-// signals a desktop/laptop; phones and tablets keep the poster photo.
-const beachVideo = document.getElementById('beachVideo');
-if (beachVideo) {
-  const canAutoplayVideo = !reduced && window.matchMedia('(min-width: 901px) and (hover: hover)').matches;
-  if (canAutoplayVideo) {
-    beachVideo.setAttribute('preload', 'auto');
-    beachVideo.play().catch(() => {});
-  } else {
-    beachVideo.removeAttribute('autoplay');
-  }
 }
 
 // Beach-Anlage video caption — a short teaser label over the poster photo,
